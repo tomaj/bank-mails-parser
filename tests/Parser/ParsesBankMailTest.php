@@ -137,6 +137,7 @@ final class ParsesBankMailTest extends TestCase
                 [$tx($eur('1.00')), $tx(Money::fromDecimalString('5.00', 'CZK'))],
             ],
             'missing balance' => [[$eur('10.00'), null], [$tx($eur('1.00')), $tx($eur('5.00'))]],
+            'missing first balance' => [[null, $eur('15.00')], [$tx($eur('1.00')), $tx($eur('5.00'))]],
         ];
         foreach ($broken as $case => [$balances, $parsed]) {
             try {
@@ -144,7 +145,7 @@ final class ParsesBankMailTest extends TestCase
                 self::fail($case . ' must be rejected');
             } catch (InvalidEmailFormatException $exception) {
                 self::assertStringContainsString(
-                    $case === 'missing balance' ? 'missing a balance line' : 'Balance does not match',
+                    str_starts_with($case, 'missing') ? 'missing a balance line' : 'Balance does not match',
                     $exception->getMessage(),
                     $case,
                 );
