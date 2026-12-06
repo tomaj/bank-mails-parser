@@ -21,6 +21,15 @@
                 // those patterns use ^, and /m decides whether ^ matches after a newline.
                 "Tomaj\\BankMailsParser\\Parser\\Csob\\CsobMailParser::multilineSymbol"
             ]
+        },
+        "ReturnRemoval": {
+            "ignore": [
+                // The early `return [$content]` when preg_match_all() finds no header (0) or fails
+                // (false, which still leaves $matches = [[]]) is equivalent: the loop then builds no
+                // chunk and the final `$chunks === [] ? [$content] : $chunks` returns the same value.
+                // The method's other return is not affected: removing it is a fatal error.
+                "Tomaj\\BankMailsParser\\Parser\\ParsesBankMail::splitOutsideFreeText"
+            ]
         }
     },
     "minMsi": 95,
