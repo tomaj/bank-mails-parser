@@ -408,4 +408,32 @@ class TatraBankaSimpleMailParserTest extends TestCase
         self::assertNull($result->txn);
         self::assertNull($result->rc);
     }
+
+    #[Test]
+    public function regionWithoutResultBeforeAUnicodeBlankLineIsDropped(): void
+    {
+        // A line of only NBSP or another Unicode space is not blank for trim(), so it ends the
+        // KEY=value region. The region without RES must not leak its AMT or VS into the next one.
+        $parser = new TatraBankaSimpleMailParser();
+        foreach (["\u{00A0}", "\u{2003}"] as $space) {
+            $mail = $parser->parse("AMT=999.00 CURR=978 VS=111\n{$space}\nAMT=1.00 CURR=978 VS=222 RES=OK");
+
+            self::assertSame('1.00 EUR', $mail->money?->format());
+            self::assertSame('222', $mail->vs);
+            self::assertSame('OK', $mail->res);
+        }
+    }
+
+    #[Test]
+    public function firstRegionWithResultWinsOverALaterOne(): void
+    {
+        $parser = new TatraBankaSimpleMailParser();
+        $content = "AMT=1.00 CURR=978 VS=222 RES=OK\n\u{00A0}\nAMT=999.00 CURR=978 VS=111 RES=FAIL";
+
+        self::assertTrue($parser->supports($content));
+        $mail = $parser->parse($content);
+        self::assertSame('1.00 EUR', $mail->money?->format());
+        self::assertSame('222', $mail->vs);
+        self::assertSame('OK', $mail->res);
+    }
 }

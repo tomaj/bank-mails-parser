@@ -174,6 +174,8 @@ final readonly class TatraBankaSimpleMailParser implements ParserInterface
             return null;
         }
 
+        // $hasResult only becomes true while a pair is appended, and $pairs is only cleared
+        // while $hasResult is false, so $hasResult === true implies $pairs is not empty.
         /** @var list<array{0: string, 1: string}> $pairs */
         $pairs = [];
         $hasResult = false;
@@ -189,11 +191,11 @@ final readonly class TatraBankaSimpleMailParser implements ParserInterface
 
             $linePairs = $this->cardPayPairs($bare);
             if ($linePairs === null) {
-                if ($hasResult && $pairs !== []) {
+                if ($hasResult) {
                     return $pairs;
                 }
+                // a region without RES/TRES ended: drop it and look for the next one
                 $pairs = [];
-                $hasResult = false;
 
                 continue;
             }
@@ -206,7 +208,7 @@ final readonly class TatraBankaSimpleMailParser implements ParserInterface
             }
         }
 
-        if ($hasResult && $pairs !== []) {
+        if ($hasResult) {
             return $pairs;
         }
 

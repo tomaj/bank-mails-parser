@@ -136,10 +136,7 @@ trait ParsesBankMail
      */
     protected function moneyOrNull(string $amount, Currency|string $currency, ?string $decimalSeparator = null): ?Money
     {
-        if (is_string($currency) && !Currency::tryFromCode($currency) instanceof Currency) {
-            return null;
-        }
-
+        // An unknown currency code fails inside money() like an unreadable amount does.
         try {
             return $this->money($amount, $currency, $decimalSeparator);
         } catch (InvalidEmailFormatException) {
@@ -265,18 +262,21 @@ trait ParsesBankMail
      */
     private function assertBalanceChain(array $balances, array $parsed): void
     {
-        $count = count($parsed);
-        for ($index = 0; $index < $count; ++$index) {
-            if (!$balances[$index] instanceof Money) {
+        $chain = [];
+        foreach (array_keys($parsed) as $index) {
+            $balance = $balances[$index];
+            if (!$balance instanceof Money) {
                 throw InvalidEmailFormatException::malformedContent(static::class, 'Transaction is missing a balance line');
             }
+            $chain[] = $balance;
         }
 
+        $count = count($chain);
         for ($index = 1; $index < $count; ++$index) {
-            $previous = $balances[$index - 1];
-            $current = $balances[$index];
+            $previous = $chain[$index - 1];
+            $current = $chain[$index];
             $amount = $parsed[$index]->money;
-            if (!$previous instanceof Money || !$current instanceof Money || !$amount instanceof Money) {
+            if (!$amount instanceof Money) {
                 throw InvalidEmailFormatException::malformedContent(static::class, 'Balance does not match the previous transaction');
             }
             if (!$previous->currency->equals($current->currency) || !$previous->currency->equals($amount->currency)) {
