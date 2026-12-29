@@ -15,6 +15,7 @@ use Tomaj\BankMailsParser\Parser\BankDate;
 use Tomaj\BankMailsParser\Parser\Csob\CsobMailParser;
 use Tomaj\BankMailsParser\Parser\Csob\SkCsobMailParser;
 use Tomaj\BankMailsParser\Parser\TatraBanka\TatraBankaMailDecryptor;
+use Tomaj\BankMailsParser\Parser\TatraBanka\TatraBankaMailParser;
 use Tomaj\BankMailsParser\Parser\TatraBanka\TatraBankaSimpleMailParser;
 use Tomaj\BankMailsParser\Parser\Vub\VubMailParser;
 use Tomaj\BankMailsParser\ValueObject\Currency;
@@ -61,7 +62,7 @@ final class MutationKillsTest extends TestCase
             self::fail('Two banks must be reported');
         } catch (AmbiguousBankException $exception) {
             self::assertStringContainsString(
-                'Email matches more than one bank parser: Tomaj\\BankMailsParser\\Parser\\TatraBanka\\TatraBankaMailParser',
+                'Email matches more than one bank parser: ' . TatraBankaMailParser::class,
                 $exception->getMessage(),
             );
         }

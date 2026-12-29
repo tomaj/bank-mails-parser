@@ -4,6 +4,8 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 
 ## [Unreleased][unreleased]
 
+## [5.1.0] - 2026-12-29
+
 ### Added
 
 - `Tomaj\BankMailsParser\Exception\BankMailsParserException`: a marker interface implemented by every exception the package throws (`ParseException` and its subclasses, `ConfigurationException`, and the new `Tomaj\BankMailsParser\Exception\InvalidArgumentException`), so `catch (BankMailsParserException)` catches anything from the package. `Money` and `Currency` throw the new `InvalidArgumentException`, which extends PHP's `\InvalidArgumentException`, so existing catch blocks keep working ([#37](https://github.com/tomaj/bank-mails-parser/issues/37))
@@ -266,7 +268,8 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 - Account number parsing
 - Receiver message parsing
 
-[unreleased]: https://github.com/tomaj/bank-mails-parser/compare/5.0.0...HEAD
+[unreleased]: https://github.com/tomaj/bank-mails-parser/compare/5.1.0...HEAD
+[5.1.0]: https://github.com/tomaj/bank-mails-parser/compare/5.0.0...5.1.0
 [5.0.0]: https://github.com/tomaj/bank-mails-parser/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/tomaj/bank-mails-parser/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/tomaj/bank-mails-parser/compare/3.0.0...4.0.0
