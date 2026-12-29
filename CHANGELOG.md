@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-29
+
+### Security
+
+- The PGP passphrase of `TatraBankaMailDecryptor` stays out of dumps and stack traces: it is kept in a `\SensitiveParameterValue` (empty in `var_dump()`, `print_r()` and `var_export()`), the constructor argument is marked `#[\SensitiveParameter]`, and an exception thrown inside the OpenPGP library while the key is decrypted (whose trace has the passphrase as an argument) is replaced by a plain `\Exception` with the same message and without the library's exception as `previous`. The constructor signature and the `serialize()` form are unchanged; a serialized decryptor still contains the passphrase in clear text ([#51](https://github.com/tomaj/bank-mails-parser/issues/51))
+
 ## [4.0.0] - 2025-08-29
 
 ### Added

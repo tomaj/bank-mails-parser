@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ master, main, feature/coverage-reporting ]
+    branches: [ master, main, feature/coverage-reporting, '4.1' ]
   pull_request:
     branches: [ master, main ]
 

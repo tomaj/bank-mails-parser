@@ -7,14 +7,42 @@ class TatraBankaMailDecryptor
 {
     private string $privateKeyPath;
 
-    private string $passphrase;
+    /** @var \SensitiveParameterValue<string> */
+    private \SensitiveParameterValue $passphrase;
 
     public function __construct(
         string $privateKeyPath,
+        #[\SensitiveParameter]
         string $passphrase
     ) {
         $this->privateKeyPath = $privateKeyPath;
-        $this->passphrase = $passphrase;
+        $this->passphrase = new \SensitiveParameterValue($passphrase);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0" . self::class . "\0passphrase"] = $this->passphrase->getValue();
+
+        return $data;
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    public function __unserialize(#[\SensitiveParameter] array $data): void
+    {
+        $privateKeyPath = $data["\0" . self::class . "\0privateKeyPath"] ?? null;
+        $passphrase = $data["\0" . self::class . "\0passphrase"] ?? null;
+        if (!is_string($privateKeyPath) || !is_string($passphrase)) {
+            throw new \InvalidArgumentException('Invalid serialized ' . self::class);
+        }
+
+        $this->privateKeyPath = $privateKeyPath;
+        $this->passphrase = new \SensitiveParameterValue($passphrase);
     }
 
     public function decrypt(string $contents): ?string
@@ -29,7 +57,7 @@ class TatraBankaMailDecryptor
                 continue;
             }
 
-            $privateKey = \OpenPGP_Crypt_Symmetric::decryptSecretKey($this->passphrase, $p);
+            $privateKey = $this->decryptSecretKey($p);
         }
 
         $msg = \OpenPGP_Message::parse(\OpenPGP::unarmor($contents, 'PGP MESSAGE'));
@@ -42,5 +70,15 @@ class TatraBankaMailDecryptor
         }
 
         return null;
+    }
+
+    private function decryptSecretKey(mixed $packet): mixed
+    {
+        try {
+            return \OpenPGP_Crypt_Symmetric::decryptSecretKey($this->passphrase->getValue(), $packet);
+        } catch (\Throwable $exception) {
+            // without previous: the library exception's trace is the one that holds the passphrase
+            throw new \Exception($exception->getMessage());
+        }
     }
 }
