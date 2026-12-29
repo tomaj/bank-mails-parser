@@ -124,7 +124,6 @@ if missing:
 print(f"ok {len(targets)} blob/tree links match files in the checkout")
 PY
 
-# The 5.0.0 compare link is the release target. GitHub returns 404 until that tag exists.
 # The deployed site (canonical and og:image URLs) only has this build after the merge.
 skip_args=(
   --skip 'https://github\.com/tomaj/bank-mails-parser/edit/'
@@ -132,8 +131,13 @@ skip_args=(
   --skip 'https://github\.com/tomaj/bank-mails-parser/tree/master/'
   --skip 'https://tomaj\.github\.io/bank-mails-parser/'
 )
-if ! git -C .. ls-remote --tags origin 'refs/tags/5.0.0' | grep -q .; then
-  skip_args+=(--skip 'https://github.com/tomaj/bank-mails-parser/compare/4\.1\.0\.\.\.5\.0\.0')
+# The changelog links the version being released before its tag exists, and GitHub answers 404 until
+# the tag is pushed, which happens only after the merge.
+release="$(sed -nE 's/^## \[([0-9][^]]*)\] - .*/\1/p' ../CHANGELOG.md | head -n 1)"
+if ! git -C .. ls-remote --tags origin "refs/tags/${release}" | grep -q .; then
+  release_pattern="${release//./\\.}"
+  skip_args+=(--skip "https://github\.com/tomaj/bank-mails-parser/compare/[0-9.]+\.\.\.${release_pattern}\$")
+  skip_args+=(--skip "https://github\.com/tomaj/bank-mails-parser/compare/${release_pattern}\.\.\.HEAD\$")
 fi
 
 run_check() {

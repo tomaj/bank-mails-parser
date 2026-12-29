@@ -7,7 +7,9 @@ a projekt dodržiava [sémantické verziovanie](https://semver.org/spec/v2.0.0.h
 
 ## [Nevydané][unreleased]
 
-Zmeny na vetve `master`, ktoré ešte nie sú vo vydanej verzii. Pôvodný anglický text je v [CHANGELOG.md](https://github.com/tomaj/bank-mails-parser/blob/master/CHANGELOG.md).
+## [5.1.0] - 2026-12-29
+
+Pôvodný anglický text je v [CHANGELOG.md](https://github.com/tomaj/bank-mails-parser/blob/master/CHANGELOG.md).
 
 ### Pridané
 
@@ -23,6 +25,10 @@ Zmeny na vetve `master`, ktoré ešte nie sú vo vydanej verzii. Pôvodný angli
 ### Opravené
 
 - `TatraBankaMailDecryptor::decrypt()` overuje, že dešifrovaný výsledok je `OpenPGP_Message`, namiesto toho, aby sa spoliehal na jeho pravdivostnú hodnotu. Platné správy sa dešifrujú ako predtým.
+
+### Bezpečnosť
+
+- Heslo ku PGP kľúču triedy `TatraBankaMailDecryptor` sa už nedostane do výpisov premenných ani do stack trace: uchováva sa v `\SensitiveParameterValue` (vo `var_dump()`, `print_r()`, `var_export()`, Tracy a VarDumperi je prázdny), argument konštruktora je označený `#[\SensitiveParameter]` a výnimka vyhodená vnútri knižnice OpenPGP počas dešifrovania kľúča (jej trace obsahuje heslo ako argument) sa nahradí výnimkou `DecryptionException` s rovnakou správou a bez výnimky knižnice v `previous`. Signatúra konštruktora ani tvar `serialize()` sa nemenia; serializovaný dešifrátor naďalej obsahuje heslo v čitateľnej podobe ([#51](https://github.com/tomaj/bank-mails-parser/issues/51))
 
 ## [5.0.0] - 2026-10-12
 
@@ -222,7 +228,8 @@ Poznámky k 5.0.0 sú v [CHANGELOG.md](https://github.com/tomaj/bank-mails-parse
 - Čítanie čísla účtu
 - Čítanie správy pre príjemcu
 
-[unreleased]: https://github.com/tomaj/bank-mails-parser/compare/5.0.0...HEAD
+[unreleased]: https://github.com/tomaj/bank-mails-parser/compare/5.1.0...HEAD
+[5.1.0]: https://github.com/tomaj/bank-mails-parser/compare/5.0.0...5.1.0
 [5.0.0]: https://github.com/tomaj/bank-mails-parser/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/tomaj/bank-mails-parser/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/tomaj/bank-mails-parser/compare/3.0.0...4.0.0

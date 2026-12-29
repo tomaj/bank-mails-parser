@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Tomaj\BankMailsParser\BankMailsParser;
+use Tomaj\BankMailsParser\MailContent;
 
 /**
  * Runs every ```php block of README.md, UPGRADE-5.0.md and docs/ against the current code.
@@ -94,8 +96,8 @@ final class DocsSnippetsTest extends TestCase
         $setup = '<?php require ' . var_export(__DIR__ . '/../vendor/autoload.php', true) . ';'
             . ' $emailBody = (string) file_get_contents(' . var_export($fixture, true) . ');'
             . ' $sender = "b-mail@tatrabanka.sk"; $subject = "b-mail notifikacia";'
-            . ' $mailContent = ' . ($mail === self::DEFAULT_MAIL ? '(new Tomaj\BankMailsParser\BankMailsParser())->parse($emailBody, $sender)' : 'null') . ';'
-            . ' function processTransaction(Tomaj\BankMailsParser\MailContent $mailContent): void {}';
+            . ' $mailContent = ' . ($mail === self::DEFAULT_MAIL ? '(new ' . BankMailsParser::class . '())->parse($emailBody, $sender)' : 'null') . ';'
+            . ' function processTransaction(' . MailContent::class . ' $mailContent): void {}';
 
         $header = str_contains($code, 'declare(strict_types=1)') ? "<?php\n\n" : "<?php\n\ndeclare(strict_types=1);\n\n";
 
